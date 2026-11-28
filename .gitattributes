@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep build inputs identical on Windows and Linux, including sourcesContent
+# embedded by webpack in the committed source maps.
+src/** text eol=lf
