@@ -10,19 +10,20 @@ package: senangwebs-whiteboard
 ## Quick Reference
 
 - **Purpose**: Canvas-based whiteboard/drawing application with layers, tools, and performance optimizations
-- **Entry**: `dist/sww.js`; stylesheet: `dist/sww.css`; types: `index.d.ts`
-- **Dependencies**: None at runtime (icons and `marked` are bundled into `dist/`)
-- **Scripts**: `npm run test`, `npm run build`, `npm run dev` (outputs to `dist-dev/`), `npm run icons:build`
-- **CI**: `.github/workflows/ci.yml` (test + build matrix, dist drift check)
+- **Entry**: `src/js/sww.js` → `dist/sww.js` (main), `dist/sww.esm.mjs` (module), `dist/sww.min.js`, `dist/sww.css`, `dist/sww.min.css`
+- **Global**: `SWW` (also exposed as the lowercase alias `window.sww` for backward compatibility)
+- **Types**: `index.d.ts`
+- **Dependencies**: none at runtime (icons and `marked` are bundled into `dist/`)
+- **Scripts**: `npm test`, `npm run build`, `npm run dev` (outputs to `dist-dev/`), `npm run icons:build`, `npm run prepublishOnly`
 
 ## Workflow
 
-Start in `C:\wamp64\www\sw-libraries\senangwebs-whiteboard`. Read `README.md`, `package.json`, and touched source files. Match existing patterns. **Canvas library — verify drawing output and tool behavior after changes.**
+Work from the repository root. Read `README.md`, `package.json`, and the source files you will touch before editing. Match existing patterns and the `sww-` CSS prefix. **Canvas library — verify drawing output and tool behavior after changes.**
 
 ## JavaScript API
 
 ```js
-const wb = sww.init(container, {
+const wb = SWW.init(container, {     // sww.init() is the same function
   width, height, backgroundColor, gridSize, showGrid,
   panelMode, accentColor, readOnly, performanceMode
 })
@@ -36,6 +37,7 @@ wb.getScene()
 wb.loadScene(data)
 wb.clearAll()
 SWW.getInstance(container)
+SWW.version
 
 // Element operations
 wb.getElementById(id)
@@ -84,8 +86,8 @@ wb.setPanelMode('dark' | 'light')
 
 ## Implementation Guidance
 
-- Preserve backward compatibility for all init options, method names, and export formats
-- Keep `package.json` entry points aligned with webpack output and derive the runtime version from the package version
+- Preserve backward compatibility for all init options, method names, and export formats, including the `window.sww` alias
+- Keep `package.json` entry points aligned with webpack output and derive the runtime version from the package version (`__SWW_VERSION__`)
 - Performance: verify spatial indexing keeps interactions smooth with 100+ elements
 - Test all drawing tools on both mouse and touch input
 - SVG export must be faithful to canvas rendering
@@ -95,6 +97,11 @@ wb.setPanelMode('dark' | 'light')
 
 ```bash
 npm run build
-npm run dev      # for visual verification
-npm test         # validates package entry points, artifacts, and runtime version
+npm run dev              # visual verification (outputs to dist-dev/)
+npm test                 # package entry points, artifacts, runtime version, and regression scripts
+npm run prepublishOnly   # npm test + build
 ```
+
+CI (`.github/workflows/ci.yml`) runs the test and build matrix and checks for dist drift. `prepublishOnly` runs the unit tests.
+
+Ask the user before running any unit tests, including scripts that run them, unless they have already allowed it in this session.
